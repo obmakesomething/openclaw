@@ -80,10 +80,16 @@ apps/ios/*.mobileprovision
 # Local untracked files
 .local/
 docs/.local/
+.clawhub/
+.clawdhub/
+.vscode/
 IDENTITY.md
 USER.md
 .tgz
 .idea
+
+# Local deployment config (intentionally not committed)
+scripts/docker/paired.json
 
 # local tooling
 .serena/
