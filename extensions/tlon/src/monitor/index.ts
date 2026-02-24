@@ -1,6 +1,5 @@
 import type { RuntimeEnv, ReplyPayload, OpenClawConfig } from "openclaw/plugin-sdk";
 import { format } from "node:util";
-import { createReplyPrefixOptions } from "openclaw/plugin-sdk";
 import { getTlonRuntime } from "../runtime.js";
 import { normalizeShip, parseChannelNest } from "../targets.js";
 import { resolveTlonAccount } from "../types.js";
@@ -27,29 +26,6 @@ export type MonitorTlonOpts = {
 type ChannelAuthorization = {
   mode?: "restricted" | "open";
   allowedShips?: string[];
-};
-
-type UrbitMemo = {
-  author?: string;
-  content?: unknown;
-  sent?: number;
-};
-
-type UrbitUpdate = {
-  id?: string | number;
-  response?: {
-    add?: { memo?: UrbitMemo };
-    post?: {
-      id?: string | number;
-      "r-post"?: {
-        set?: { essay?: UrbitMemo };
-        reply?: {
-          id?: string | number;
-          "r-reply"?: { set?: { memo?: UrbitMemo } };
-        };
-      };
-    };
-  };
 };
 
 function resolveChannelAuthorization(
@@ -144,14 +120,15 @@ export async function monitorTlonProvider(opts: MonitorTlonOpts = {}): Promise<v
     runtime.log?.("[tlon] No group channels to monitor (DMs only)");
   }
 
-  const handleIncomingDM = async (update: UrbitUpdate) => {
+  // oxlint-disable-next-line typescript/no-explicit-any
+  const handleIncomingDM = async (update: any) => {
     try {
       const memo = update?.response?.add?.memo;
       if (!memo) {
         return;
       }
 
-      const messageId = update.id != null ? String(update.id) : undefined;
+      const messageId = update.id as string | undefined;
       if (!processedTracker.mark(messageId)) {
         return;
       }
@@ -183,24 +160,25 @@ export async function monitorTlonProvider(opts: MonitorTlonOpts = {}): Promise<v
     }
   };
 
-  const handleIncomingGroupMessage = (channelNest: string) => async (update: UrbitUpdate) => {
+  // oxlint-disable-next-line typescript/no-explicit-any
+  const handleIncomingGroupMessage = (channelNest: string) => async (update: any) => {
     try {
       const parsed = parseChannelNest(channelNest);
       if (!parsed) {
         return;
       }
 
-      const post = update?.response?.post?.["r-post"];
-      const essay = post?.set?.essay;
-      const memo = post?.reply?.["r-reply"]?.set?.memo;
+      const essay = update?.response?.post?.["r-post"]?.set?.essay;
+      const memo = update?.response?.post?.["r-post"]?.reply?.["r-reply"]?.set?.memo;
       if (!essay && !memo) {
         return;
       }
 
       const content = memo || essay;
       const isThreadReply = Boolean(memo);
-      const rawMessageId = isThreadReply ? post?.reply?.id : update?.response?.post?.id;
-      const messageId = rawMessageId != null ? String(rawMessageId) : undefined;
+      const messageId = isThreadReply
+        ? update?.response?.post?.["r-post"]?.reply?.id
+        : update?.response?.post?.id;
 
       if (!processedTracker.mark(messageId)) {
         return;
@@ -377,19 +355,17 @@ export async function monitorTlonProvider(opts: MonitorTlonOpts = {}): Promise<v
 
     const dispatchStartTime = Date.now();
 
-    const { onModelSelected, ...prefixOptions } = createReplyPrefixOptions({
+    const responsePrefix = core.channel.reply.resolveEffectiveMessagesConfig(
       cfg,
-      agentId: route.agentId,
-      channel: "tlon",
-      accountId: route.accountId,
-    });
+      route.agentId,
+    ).responsePrefix;
     const humanDelay = core.channel.reply.resolveHumanDelayConfig(cfg, route.agentId);
 
     await core.channel.reply.dispatchReplyWithBufferedBlockDispatcher({
       ctx: ctxPayload,
       cfg,
       dispatcherOptions: {
-        ...prefixOptions,
+        responsePrefix,
         humanDelay,
         deliver: async (payload: ReplyPayload) => {
           let replyText = payload.text;
@@ -431,9 +407,6 @@ export async function monitorTlonProvider(opts: MonitorTlonOpts = {}): Promise<v
             `[tlon] ${info.kind} reply failed after ${dispatchDuration}ms: ${String(err)}`,
           );
         },
-      },
-      replyOptions: {
-        onModelSelected,
       },
     });
   };

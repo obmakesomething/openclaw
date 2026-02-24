@@ -60,18 +60,18 @@ export function parseDurationMs(input: string): number | null {
   return Math.floor(n * factor);
 }
 
-export function parseAt(input: string): string | null {
+export function parseAtMs(input: string): number | null {
   const raw = input.trim();
   if (!raw) {
     return null;
   }
   const absolute = parseAbsoluteTimeMs(raw);
-  if (absolute !== null) {
-    return new Date(absolute).toISOString();
+  if (absolute) {
+    return absolute;
   }
   const dur = parseDurationMs(raw);
-  if (dur !== null) {
-    return new Date(Date.now() + dur).toISOString();
+  if (dur) {
+    return Date.now() + dur;
   }
   return null;
 }
@@ -97,14 +97,13 @@ const truncate = (value: string, width: number) => {
   return `${value.slice(0, width - 3)}...`;
 };
 
-const formatIsoMinute = (iso: string) => {
-  const parsed = parseAbsoluteTimeMs(iso);
-  const d = new Date(parsed ?? NaN);
+const formatIsoMinute = (ms: number) => {
+  const d = new Date(ms);
   if (Number.isNaN(d.getTime())) {
     return "-";
   }
-  const isoStr = d.toISOString();
-  return `${isoStr.slice(0, 10)} ${isoStr.slice(11, 16)}Z`;
+  const iso = d.toISOString();
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)}Z`;
 };
 
 const formatDuration = (ms: number) => {
@@ -144,7 +143,7 @@ const formatRelative = (ms: number | null | undefined, nowMs: number) => {
 
 const formatSchedule = (schedule: CronSchedule) => {
   if (schedule.kind === "at") {
-    return `at ${formatIsoMinute(schedule.at)}`;
+    return `at ${formatIsoMinute(schedule.atMs)}`;
   }
   if (schedule.kind === "every") {
     return `every ${formatDuration(schedule.everyMs)}`;
@@ -197,7 +196,7 @@ export function printCronList(jobs: CronJob[], runtime = defaultRuntime) {
     const lastLabel = pad(formatRelative(job.state.lastRunAtMs, now), CRON_LAST_PAD);
     const statusRaw = formatStatus(job);
     const statusLabel = pad(statusRaw, CRON_STATUS_PAD);
-    const targetLabel = pad(job.sessionTarget ?? "-", CRON_TARGET_PAD);
+    const targetLabel = pad(job.sessionTarget, CRON_TARGET_PAD);
     const agentLabel = pad(truncate(job.agentId ?? "default", CRON_AGENT_PAD), CRON_AGENT_PAD);
 
     const coloredStatus = (() => {

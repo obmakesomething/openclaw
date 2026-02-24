@@ -119,15 +119,6 @@ function resolveExecSecurity(value?: string): ExecSecurity {
   return value === "deny" || value === "allowlist" || value === "full" ? value : "allowlist";
 }
 
-function isCmdExeInvocation(argv: string[]): boolean {
-  const token = argv[0]?.trim();
-  if (!token) {
-    return false;
-  }
-  const base = path.win32.basename(token).toLowerCase();
-  return base === "cmd.exe" || base === "cmd";
-}
-
 function resolveExecAsk(value?: string): ExecAsk {
   return value === "off" || value === "on-miss" || value === "always" ? value : "on-miss";
 }
@@ -646,6 +637,18 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<void> {
     return bins;
   });
 
+  // For extension-driven Chrome control, the local relay (127.0.0.1:18792 by default)
+  // must be reachable before the first browser tool call so the user can click "ON"
+  // in the extension UI. The browser control service starts the relay eagerly, but
+  // only after it has been initialized at least once. Prewarm it when browser proxy
+  // is enabled so the relay is ready immediately after node host starts.
+  if (browserProxyEnabled) {
+    void ensureBrowserControlService().catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error(`node host browser control init failed: ${err?.message ?? String(err)}`);
+    });
+  }
+
   client.start();
   await new Promise(() => {});
 }
@@ -915,7 +918,6 @@ async function handleInvoke(
       env,
       skillBins: bins,
       autoAllowSkills,
-      platform: process.platform,
     });
     analysisOk = allowlistEval.analysisOk;
     allowlistMatches = allowlistEval.allowlistMatches;
@@ -937,14 +939,6 @@ async function handleInvoke(
     allowlistSatisfied =
       security === "allowlist" && analysisOk ? allowlistEval.allowlistSatisfied : false;
     segments = analysis.segments;
-  }
-  const isWindows = process.platform === "win32";
-  const cmdInvocation = rawCommand
-    ? isCmdExeInvocation(segments[0]?.argv ?? [])
-    : isCmdExeInvocation(argv);
-  if (security === "allowlist" && isWindows && cmdInvocation) {
-    analysisOk = false;
-    allowlistSatisfied = false;
   }
 
   const useMacAppExec = process.platform === "darwin";
@@ -1145,23 +1139,8 @@ async function handleInvoke(
     return;
   }
 
-  let execArgv = argv;
-  if (
-    security === "allowlist" &&
-    isWindows &&
-    !approvedByAsk &&
-    rawCommand &&
-    analysisOk &&
-    allowlistSatisfied &&
-    segments.length === 1 &&
-    segments[0]?.argv.length > 0
-  ) {
-    // Avoid cmd.exe in allowlist mode on Windows; run the parsed argv directly.
-    execArgv = segments[0].argv;
-  }
-
   const result = await runCommand(
-    execArgv,
+    argv,
     params.cwd?.trim() || undefined,
     env,
     params.timeoutMs ?? undefined,

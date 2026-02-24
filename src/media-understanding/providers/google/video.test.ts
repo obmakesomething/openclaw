@@ -15,7 +15,7 @@ const resolveRequestUrl = (input: RequestInfo | URL) => {
 };
 
 describe("describeGeminiVideo", () => {
-  let resolvePinnedHostnameSpy: ReturnType<typeof vi.spyOn>;
+  let resolvePinnedHostnameSpy: ReturnType<typeof vi.spyOn> | undefined;
 
   beforeEach(() => {
     resolvePinnedHostnameSpy = vi
