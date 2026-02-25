@@ -20,6 +20,8 @@ type InlineProviderConfig = {
   models?: ModelDefinitionConfig[];
 };
 
+const OPENAI_CODEX_EXPERIMENTAL_MODELS = new Set(["gpt-5.3-codex-spark"]);
+
 export { buildModelAliasLines };
 
 export function buildInlineProviderModels(
@@ -59,6 +61,7 @@ export function resolveModel(
     const providers = cfg?.models?.providers ?? {};
     const inlineModels = buildInlineProviderModels(providers);
     const normalizedProvider = normalizeProviderId(provider);
+    const normalizedModelId = modelId.trim().toLowerCase();
     const inlineMatch = inlineModels.find(
       (entry) => normalizeProviderId(entry.provider) === normalizedProvider && entry.id === modelId,
     );
@@ -70,12 +73,14 @@ export function resolveModel(
         modelRegistry,
       };
     }
+
     // Forward-compat fallbacks must be checked BEFORE the generic providerCfg fallback.
     // Otherwise, configured providers can default to a generic API and break specific transports.
     const forwardCompat = resolveForwardCompatModel(provider, modelId, modelRegistry);
     if (forwardCompat) {
       return { model: forwardCompat, authStorage, modelRegistry };
     }
+
     // OpenRouter is a pass-through proxy — any model ID available on OpenRouter
     // should work without being pre-registered in the local catalog.
     if (normalizedProvider === "openrouter") {
@@ -94,17 +99,24 @@ export function resolveModel(
       } as Model<Api>);
       return { model: fallbackModel, authStorage, modelRegistry };
     }
-    const providerCfg = providers[provider];
-    if (providerCfg || modelId.startsWith("mock-")) {
-      const configuredModel = providerCfg?.models?.find((candidate) => candidate.id === modelId);
+
+    const providerCfg = providers[provider] ?? providers[normalizedProvider];
+    const isOpenAICodexExperimentalModel =
+      normalizedProvider === "openai-codex" &&
+      OPENAI_CODEX_EXPERIMENTAL_MODELS.has(normalizedModelId);
+    const configuredModel = providerCfg?.models?.find((candidate) => candidate.id === modelId);
+
+    if (providerCfg || modelId.startsWith("mock-") || isOpenAICodexExperimentalModel) {
       const fallbackModel: Model<Api> = normalizeModelCompat({
         id: modelId,
         name: modelId,
-        api: providerCfg?.api ?? "openai-responses",
+        api:
+          providerCfg?.api ??
+          (isOpenAICodexExperimentalModel ? "openai-codex-responses" : "openai-responses"),
         provider,
         baseUrl: providerCfg?.baseUrl,
-        reasoning: configuredModel?.reasoning ?? false,
-        input: ["text"],
+        reasoning: configuredModel?.reasoning ?? isOpenAICodexExperimentalModel,
+        input: isOpenAICodexExperimentalModel ? ["text", "image"] : ["text"],
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
         contextWindow:
           configuredModel?.contextWindow ??
@@ -117,6 +129,7 @@ export function resolveModel(
       } as Model<Api>);
       return { model: fallbackModel, authStorage, modelRegistry };
     }
+
     return {
       error: buildUnknownModelError(provider, modelId),
       authStorage,

@@ -571,6 +571,8 @@ function stampConfigVersion(cfg: OpenClawConfig): OpenClawConfig {
   };
 }
 
+const warnedFutureConfigVersions = new Set<string>();
+
 function warnIfConfigFromFuture(cfg: OpenClawConfig, logger: Pick<typeof console, "warn">): void {
   const touched = cfg.meta?.lastTouchedVersion;
   if (!touched) {
@@ -581,6 +583,11 @@ function warnIfConfigFromFuture(cfg: OpenClawConfig, logger: Pick<typeof console
     return;
   }
   if (cmp < 0) {
+    const warningKey = `${touched}->${VERSION}`;
+    if (warnedFutureConfigVersions.has(warningKey)) {
+      return;
+    }
+    warnedFutureConfigVersions.add(warningKey);
     logger.warn(
       `Config was last written by a newer OpenClaw (${touched}); current version is ${VERSION}.`,
     );

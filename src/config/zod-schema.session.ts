@@ -193,6 +193,8 @@ export const MessagesSchema = z
 
 export const CommandsSchema = z
   .object({
+    /** @deprecated Compatibility shim for newer configs. */
+    ownerDisplay: z.string().optional(),
     native: NativeCommandsSettingSchema.optional().default("auto"),
     nativeSkills: NativeCommandsSettingSchema.optional().default("auto"),
     text: z.boolean().optional(),

@@ -438,6 +438,8 @@ export const DiscordAccountSchema = z
     textChunkLimit: z.number().int().positive().optional(),
     chunkMode: z.enum(["length", "newline"]).optional(),
     blockStreaming: z.boolean().optional(),
+    /** @deprecated Compatibility shim for newer configs. */
+    streaming: z.enum(["off", "partial", "block"]).optional(),
     blockStreamingCoalesce: BlockStreamingCoalesceSchema.optional(),
     // Canonical streaming mode. Legacy aliases (`streamMode`, boolean `streaming`) are auto-mapped.
     streaming: z.union([z.boolean(), z.enum(["off", "partial", "block", "progress"])]).optional(),
@@ -788,6 +790,10 @@ export const SlackAccountSchema = z
     textChunkLimit: z.number().int().positive().optional(),
     chunkMode: z.enum(["length", "newline"]).optional(),
     blockStreaming: z.boolean().optional(),
+    /** @deprecated Compatibility shim for newer configs. */
+    streaming: z.enum(["off", "partial", "block"]).optional(),
+    /** @deprecated Compatibility shim for newer configs. */
+    nativeStreaming: z.boolean().optional(),
     blockStreamingCoalesce: BlockStreamingCoalesceSchema.optional(),
     streaming: z.union([z.boolean(), z.enum(["off", "partial", "block", "progress"])]).optional(),
     nativeStreaming: z.boolean().optional(),

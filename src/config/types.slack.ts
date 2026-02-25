@@ -129,6 +129,10 @@ export type SlackAccountConfig = {
   /** Chunking mode: "length" (default) splits by size; "newline" splits on every newline. */
   chunkMode?: "length" | "newline";
   blockStreaming?: boolean;
+  /** @deprecated Forward-compat key from newer builds. */
+  streaming?: "off" | "partial" | "block";
+  /** @deprecated Forward-compat key from newer builds. */
+  nativeStreaming?: boolean;
   /** Merge streamed block replies before sending. */
   blockStreamingCoalesce?: BlockStreamingCoalesceConfig;
   /**

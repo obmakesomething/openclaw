@@ -379,4 +379,14 @@ describe("resolveModel", () => {
     expect(result.model).toBeUndefined();
     expect(result.error).toBe("Unknown model: google-antigravity/some-model");
   });
+
+  it("allows openai-codex gpt-5.3-codex-spark as a fallback model", () => {
+    const result = resolveModel("openai-codex", "gpt-5.3-codex-spark", "/tmp/agent");
+
+    expect(result.error).toBeUndefined();
+    expect(result.model?.provider).toBe("openai-codex");
+    expect(result.model?.id).toBe("gpt-5.3-codex-spark");
+    expect(result.model?.api).toBe("openai-codex-responses");
+  });
+  });
 });

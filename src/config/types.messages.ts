@@ -135,6 +135,8 @@ export type CommandOwnerDisplay = "raw" | "hash";
 export type CommandAllowFrom = Record<string, Array<string | number>>;
 
 export type CommandsConfig = {
+  /** @deprecated Forward-compat key from newer builds. */
+  ownerDisplay?: string;
   /** Enable native command registration when supported (default: "auto"). */
   native?: NativeCommandsSetting;
   /** Enable native skill command registration when supported (default: "auto"). */
