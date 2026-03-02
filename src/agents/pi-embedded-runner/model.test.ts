@@ -388,5 +388,4 @@ describe("resolveModel", () => {
     expect(result.model?.id).toBe("gpt-5.3-codex-spark");
     expect(result.model?.api).toBe("openai-codex-responses");
   });
-  });
 });
