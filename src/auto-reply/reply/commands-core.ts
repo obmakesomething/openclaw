@@ -19,6 +19,7 @@ import {
   handleWhoamiCommand,
 } from "./commands-info.js";
 import { handleModelsCommand } from "./commands-models.js";
+import { handleOrchestratorCommands } from "./commands-orchestrator.js";
 import { handlePluginCommand } from "./commands-plugin.js";
 import {
   handleAbortTrigger,
@@ -136,6 +137,7 @@ export async function handleCommands(params: HandleCommandsParams): Promise<Comm
       // Plugin commands are processed first, before built-in commands
       handlePluginCommand,
       handleBashCommand,
+      handleOrchestratorCommands,
       handleActivationCommand,
       handleSendPolicyCommand,
       handleUsageCommand,

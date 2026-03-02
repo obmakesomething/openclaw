@@ -203,6 +203,9 @@ describe("commands registry", () => {
     expect(detection.exact.has("/commands")).toBe(true);
     expect(detection.exact.has("/skill")).toBe(true);
     expect(detection.exact.has("/compact")).toBe(true);
+    expect(detection.exact.has("/summary-now")).toBe(true);
+    expect(detection.exact.has("/audit")).toBe(true);
+    expect(detection.exact.has("/patch!")).toBe(true);
     expect(detection.exact.has("/whoami")).toBe(true);
     expect(detection.exact.has("/id")).toBe(true);
     for (const command of listChatCommands()) {
@@ -270,6 +273,10 @@ describe("commands registry", () => {
 
   it("normalizes dock command aliases", () => {
     expect(normalizeCommandBody("/dock_telegram")).toBe("/dock-telegram");
+  });
+
+  it("normalizes /patch! colon syntax", () => {
+    expect(normalizeCommandBody("/patch!: apply fix")).toBe("/patch! apply fix");
   });
 });
 

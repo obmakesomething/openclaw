@@ -36,6 +36,11 @@
       - any-glob-to-any-file:
           - "extensions/line/**"
           - "docs/channels/line.md"
+"channel: kmsg":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "extensions/kmsg/**"
+          - "docs/channels/kmsg.md"
 "channel: matrix":
   - changed-files:
       - any-glob-to-any-file:

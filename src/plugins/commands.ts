@@ -35,6 +35,9 @@ const RESERVED_COMMANDS = new Set([
   "help",
   "commands",
   "status",
+  "summary-now",
+  "audit",
+  "patch",
   "whoami",
   "context",
   // Session management

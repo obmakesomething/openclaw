@@ -1,0 +1,9 @@
+{
+  "id": "kmsg",
+  "channels": ["kmsg"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

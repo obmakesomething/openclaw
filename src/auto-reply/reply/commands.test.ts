@@ -1469,3 +1469,39 @@ describe("handleCommands /tts", () => {
     expect(result.reply?.text).toContain("TTS status");
   });
 });
+
+describe("handleCommands orchestrator commands", () => {
+  it("returns summary text for /summary-now", async () => {
+    const cfg = {
+      commands: { text: true },
+      channels: { whatsapp: { allowFrom: ["*"] } },
+    } as OpenClawConfig;
+    const params = buildParams("/summary-now", cfg);
+    const result = await handleCommands(params);
+    expect(result.shouldContinue).toBe(false);
+    expect(result.reply?.text).toContain("TL;DR");
+    expect(result.reply?.text).toContain("다음 액션");
+  });
+
+  it("returns usage when /audit is missing task", async () => {
+    const cfg = {
+      commands: { text: true },
+      channels: { whatsapp: { allowFrom: ["*"] } },
+    } as OpenClawConfig;
+    const params = buildParams("/audit", cfg);
+    const result = await handleCommands(params);
+    expect(result.shouldContinue).toBe(false);
+    expect(result.reply?.text).toContain("사용법: /audit <task>");
+  });
+
+  it("returns usage when /patch! is missing task", async () => {
+    const cfg = {
+      commands: { text: true },
+      channels: { whatsapp: { allowFrom: ["*"] } },
+    } as OpenClawConfig;
+    const params = buildParams("/patch!", cfg);
+    const result = await handleCommands(params);
+    expect(result.shouldContinue).toBe(false);
+    expect(result.reply?.text).toContain("사용법: /patch! <task>");
+  });
+});

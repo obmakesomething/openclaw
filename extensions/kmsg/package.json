@@ -1,0 +1,29 @@
+{
+  "name": "@openclaw/kmsg",
+  "version": "2026.2.1",
+  "description": "OpenClaw KakaoTalk channel plugin via kmsg CLI",
+  "type": "module",
+  "devDependencies": {
+    "openclaw": "workspace:*"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "channel": {
+      "id": "kmsg",
+      "label": "KakaoTalk",
+      "selectionLabel": "KakaoTalk (kmsg CLI)",
+      "docsPath": "/channels/kmsg",
+      "docsLabel": "kmsg",
+      "blurb": "KakaoTalk delivery through the macOS kmsg CLI.",
+      "order": 95,
+      "quickstartAllowFrom": false
+    },
+    "install": {
+      "npmSpec": "@openclaw/kmsg",
+      "localPath": "extensions/kmsg",
+      "defaultChoice": "local"
+    }
+  }
+}

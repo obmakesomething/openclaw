@@ -47,6 +47,7 @@ const BASE_METHODS = [
   "skills.bins",
   "skills.install",
   "skills.update",
+  "codex.approval.request",
   "update.run",
   "voicewake.get",
   "voicewake.set",
